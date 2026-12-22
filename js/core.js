@@ -204,3 +204,9 @@ export function relativeTo(theirs, mine, now = new Date()) {
 
 /** Intl's hourCycle for the Workspace time format: 'h12' or 'h23', or undefined for the locale's own. */
 export const hourCycleOf = (c) => (c === 'h12' || c === 'h23' ? c : undefined)
+
+/** Below this the names on the cards stop being readable, so a wider org scrolls instead. */
+export const MIN_FIT = 0.7
+
+/** The scale that puts a chart `need` px wide inside `have` px: never larger than life, never under MIN_FIT. */
+export const fitScale = (need, have) => (need > have && have > 0 ? Math.max(MIN_FIT, Math.floor((have / need) * 1000) / 1000) : 1)

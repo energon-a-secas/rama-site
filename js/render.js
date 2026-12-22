@@ -46,6 +46,7 @@ function showView() {
   const chart = ui.view === 'chart'
   $('chart').hidden = !chart
   $('overview').hidden = chart
+  if (!chart) $('fitBtn').hidden = true
   $('stage').setAttribute('aria-label', chart ? 'Org chart' : 'Org overview')
   for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === ui.view))
   document.body.dataset.mode = ui.view
@@ -53,7 +54,7 @@ function showView() {
 
 function renderStagebar() {
   const ix = state.ix
-  $('orgTitle').textContent = ix ? ix.model.title : 'No org loaded'
+  $('orgTitle').textContent = ix ? ix.model.title : state.exampleFailed ? 'Sample org unavailable' : 'No org loaded'
   document.title = ix && ix.model.people.length ? `${ix.model.title} | Rama` : 'Rama | Org Chart Explorer'
   if (!ix) { $('orgStats').innerHTML = ''; return }
   const s = ix.stats
@@ -99,14 +100,18 @@ function renderNotice() {
   // A document with people and teams but no reporting lines (a Floorplan file, say) draws flat; say how to fix that.
   const flat = ix && ix.model.people.length > 1 && ix.stats.managers === 0
   const photos = ix && state.foreign && ix.model.people.some((p) => p.photo)
-  if (!warns.length && !flat && !photos) { el.hidden = true; el.innerHTML = ''; return }
+  const sample = state.source === 'example'
+  el.classList.toggle('notice--sample', sample)
+  if (!warns.length && !flat && !photos && !sample) { el.hidden = true; el.innerHTML = ''; return }
   el.hidden = false
   const lines = []
+  if (sample) lines.push('This is a sample org. The people are invented.')
   if (warns.length) lines.push(`${plural(warns.length, 'thing')} in the document ${warns.length === 1 ? 'needs' : 'need'} a look: ${warns[0].msg}${warns.length > 1 ? ', and more' : ''}.`)
   if (flat) lines.push(`Nobody reports to anyone yet${ix.model.teams.length ? ', though the teams came through' : ''}. Add manager: to each person to draw the reporting lines.`)
   if (photos) lines.push('This org came from a link, and its photos load from other sites, which would see whose cards you open. They stay hidden until you show them.')
-  el.innerHTML = `${icon('alert', { size: 15 })}<span>${lines.map(escHtml).join(' ')}</span>` +
+  el.innerHTML = `${icon(sample ? 'users' : 'alert', { size: 15 })}<span>${lines.map(escHtml).join(' ')}</span>` +
     (photos ? '<button type="button" class="btn-link" data-action="allow-photos">Show photos</button>' : '') +
+    (sample ? '<button type="button" class="btn btn--primary btn--sm" data-action="blank">Start your own org</button><button type="button" class="btn-link" data-action="import">Open a file</button>' : '') +
     (warns.length || flat ? '<button type="button" class="btn-link" data-action="edit">Open the editor</button>' : '')
 }
 

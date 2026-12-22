@@ -44,12 +44,13 @@ export const ui = {
   view: 'chart',
   panel: true,         // the visitor's choice; the panel also needs a focus to show
   colorBy: 'branch',
+  fit: true,           // shrink a chart that is wider than the stage
   expanded: new Set(), // "<manager id>:<bucket>" for opened contractor, open-role and overflow buckets
   moved: false,        // the visitor navigated, so a late sign-in must not yank the view
 }
 
 // ── Preferences: per viewer, never part of a document ────────
-let prefs = { picked: {}, view: 'chart', panel: true, colorBy: 'branch' }
+let prefs = { picked: {}, view: 'chart', panel: true, colorBy: 'branch', fit: true }
 
 /** Returns true when this browser had no preferences saved yet. */
 export function loadPrefs() {
@@ -61,11 +62,13 @@ export function loadPrefs() {
       picked: Object.fromEntries(Object.entries(picked).filter(([k, v]) => typeof k === 'string' && typeof v === 'string').slice(-50)),
       view: VIEWS.includes(saved.view) ? saved.view : 'chart',
       panel: saved.panel !== false,
+      fit: saved.fit !== false,
       colorBy: COLOR_BY.includes(saved.colorBy) ? saved.colorBy : 'branch',
     }
   }
   ui.view = prefs.view
   ui.panel = prefs.panel
+  ui.fit = prefs.fit
   ui.colorBy = prefs.colorBy
   return !saved
 }
@@ -73,6 +76,7 @@ export function loadPrefs() {
 export function savePrefs() {
   prefs.view = ui.view
   prefs.panel = ui.panel
+  prefs.fit = ui.fit
   prefs.colorBy = ui.colorBy
   return prefStore.save(prefs)
 }

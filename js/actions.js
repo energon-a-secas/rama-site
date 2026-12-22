@@ -134,9 +134,11 @@ export async function loadExample({ first = false } = {}) {
     const res = await fetch('examples/lanternfish.yaml', { cache: 'no-cache' })
     if (!res.ok) throw new Error(String(res.status))
     const text = await res.text()
+    state.exampleFailed = false
     if (first) return openDoc(text, { source: 'example' })
     return openText(text, { source: 'example' })
   } catch {
+    state.exampleFailed = true // the empty chart says so and offers another try
     toast('The example could not be fetched. Check the connection and try again', 3600)
     return null
   }

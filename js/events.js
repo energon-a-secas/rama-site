@@ -124,6 +124,7 @@ function action(name, el) {
     case 'this-is-me': thisIsMe(focus, true); return refocus('[data-action="not-me"], [data-action="this-is-me"]')
     case 'not-me': thisIsMe(focus, false); return refocus('[data-action="this-is-me"], [data-action="not-me"]')
     case 'fit': return fitOverview()
+    case 'fit-chart': ui.fit = !ui.fit; savePrefs(); draw(); return center('instant')
     case 'zoom-in': return zoomOverview(1.3)
     case 'zoom-out': return zoomOverview(1 / 1.3)
     case 'allow-photos': trustDoc(); return drawAll()

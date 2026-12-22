@@ -4,7 +4,7 @@ import { test, describe } from 'node:test'
 import assert from 'node:assert/strict'
 import { normalizeOrg, orgToDoc } from '../js/schema.js'
 import { guessTrack } from '../js/roles.js'
-import { slug, str, isEmail, safeUrl, fieldHref, toBase64Url, fromBase64Url } from '../js/core.js'
+import { fitScale, MIN_FIT, slug, str, isEmail, safeUrl, fieldHref, toBase64Url, fromBase64Url } from '../js/core.js'
 import { parseCsv, csvToDoc, orgToCsv, orgToMermaid } from '../js/formats.js'
 
 const warnings = (issues) => issues.filter((i) => i.level === 'warn').map((i) => i.msg)
@@ -189,5 +189,14 @@ describe('CSV and Mermaid', () => {
     const big = orgToMermaid(normalizeOrg({ people }).model)
     assert.ok(big.length < 50000, String(big.length))
     assert.match(big, /more people left out/)
+  })
+})
+
+describe('fit', () => {
+  test('a chart wider than the stage shrinks to it, but never below a readable size', () => {
+    assert.equal(fitScale(800, 1000), 1)
+    assert.ok(1250 * fitScale(1250, 888) <= 888)
+    assert.equal(fitScale(4000, 888), MIN_FIT)
+    assert.equal(fitScale(1250, 0), 1)
   })
 })

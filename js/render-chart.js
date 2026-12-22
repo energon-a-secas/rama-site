@@ -12,7 +12,7 @@ import { escHtml, $ } from './utils.js'
 import { avatar, cardLabel, statusWord, employmentWord, hueOf } from './people.js'
 import { drawWires } from './wires.js'
 import { icon } from './icons.js'
-import { plural } from './core.js'
+import { plural, fitScale } from './core.js'
 
 const COLUMN_LIMIT = 8
 export const vtName = (id) => `p-${String(id).replace(/[^a-z0-9_-]/gi, '_')}`
@@ -84,8 +84,21 @@ export function renderChart() {
       ? `<ol class="row" aria-label="${escHtml(lead.virtual ? 'The top of the org' : `Reports to ${lead.name}`)}">${rowItems.join('')}</ol>`
       : `<p class="row-empty">${escHtml(lead.name)} has no reports yet. Give someone <code>manager: ${escHtml(lead.id)}</code> in the document (<kbd>D</kbd>) to put them here.</p>`}
     <svg class="wires" id="wires" aria-hidden="true" focusable="false"></svg>`
+  applyFit(el)
   drawWires(el, v)
   return v
+}
+
+/** Shrink the chart to the stage. `zoom` rather than a transform: it changes the layout, so the stage scrolls by the size you see. */
+function applyFit(el) {
+  el.style.zoom = ''
+  const need = el.scrollWidth
+  const have = $('stage').clientWidth
+  const k = ui.fit ? fitScale(need, have) : 1
+  if (k < 1) el.style.zoom = String(k)
+  const btn = $('fitBtn')
+  btn.hidden = need <= have
+  btn.setAttribute('aria-pressed', String(ui.fit))
 }
 
 function card(id, size, v) {
@@ -147,11 +160,12 @@ function bucket(id, kind, ids, open, v, words, glyph) {
 }
 
 function emptyState() {
+  const failed = state.exampleFailed && !state.ix
   return `<div class="empty">
-    <h3>No one here yet</h3>
-    <p>An org in Rama is one document: a list of people and who each reports to. Start from the example, write your own, or import a CSV from your HR tool.</p>
+    <h3>${failed ? 'The sample org could not be loaded' : 'No one here yet'}</h3>
+    <p>${failed ? 'Check the connection and try again, or start your own: nothing else needs the network. ' : ''}An org in Rama is one document: a list of people and who each reports to. Start from the example, write your own, or import a CSV from your HR tool.</p>
     <div class="empty__actions">
-      <button type="button" class="btn btn--primary" data-action="example">${icon('sparkles')}<span>Load the example org</span></button>
+      <button type="button" class="btn btn--primary" data-action="example">${icon('sparkles')}<span>${failed ? 'Try again' : 'Load the example org'}</span></button>
       <button type="button" class="btn btn--secondary" data-action="edit">${icon('pencil')}<span>Write the document</span></button>
       <button type="button" class="btn btn--ghost" data-action="import">${icon('upload')}<span>Import a file</span></button>
     </div>
