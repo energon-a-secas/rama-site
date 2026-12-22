@@ -50,6 +50,8 @@
   font-size: 0.82rem;
 }
 .notice .ico { flex: none; }
+.notice--sample { border-color: var(--border); background: var(--surface-1); color: var(--text-secondary); }
+#fitBtn[aria-pressed="true"] { border-color: var(--accent-bright); color: var(--text-primary); }
 
 .btn-link {
   padding: 0;

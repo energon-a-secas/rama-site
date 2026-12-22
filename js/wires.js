@@ -16,9 +16,12 @@ export function drawWires(chart, v) {
   svg.setAttribute('height', h)
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`)
 
+  // Fit draws the chart smaller. Rects come back in screen pixels, the drawing is in the chart's own.
+  const k = Number(chart.style.zoom) || 1
   const at = (el) => {
-    const r = el.getBoundingClientRect()
-    return { l: r.left - box.left, r: r.right - box.left, t: r.top - box.top, b: r.bottom - box.top, cx: (r.left + r.right) / 2 - box.left, cy: (r.top + r.bottom) / 2 - box.top }
+    const b = el.getBoundingClientRect()
+    const r = { l: (b.left - box.left) / k, r: (b.right - box.left) / k, t: (b.top - box.top) / k, b: (b.bottom - box.top) / k }
+    return { ...r, cx: (r.l + r.r) / 2, cy: (r.t + r.b) / 2 }
   }
   // One pass over the cards, then lookups: a querySelector per card was quadratic at a few thousand.
   const nodes = new Map([...chart.querySelectorAll('.node[data-person]')].map((el) => [el.dataset.person, el]))
